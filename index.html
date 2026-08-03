@@ -1483,7 +1483,15 @@ async function fetchNews() {
 
         function deleteItem(table, id) {
             Swal.fire({title: 'حذف؟', icon: 'warning', showCancelButton: true, confirmButtonText: 'نعم', background: '#1e293b', color: '#fff', confirmButtonColor: '#ef4444'}).then(async (r) => {
-                if(r.isConfirmed) { await sb.from(table).delete().eq('id', id); refreshData(); }
+                if(r.isConfirmed) { 
+                    const { error } = await sb.from(table).delete().eq('id', id); 
+                    if (error) {
+                        Swal.fire('خطأ!', 'لم يتم الحذف: ' + error.message, 'error');
+                    } else {
+                        refreshData(); 
+                        Swal.fire({icon: 'success', title: 'تم الحذف', background: '#1e293b', color: '#fff', timer:1500, showConfirmButton:false});
+                    }
+                }
             });
         }
         
